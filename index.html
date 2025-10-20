@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landmark App</title>
+<style>
+:root {
+  --dark-green: #154d1e;
+  --darker-green: #0f3a18;
+  --medium-green: #407d3d;
+  --light-green: #cce8bb;
+  --white: #ffffff;
+  --soft-white: #f8f8f8;
+  --overlay: rgba(0,0,0,0.6);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--soft-white); color: var(--dark-green); margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+/* Splash / Front Page */
+#frontPage {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  background: var(--dark-green); /* matches logo background color */
+  display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+}
+#frontPage img { max-width: 70vw; max-height: 40vh; object-fit: contain; display: block; }
+#frontPage .app-name { color: #fff; font-size: 2.5em; font-weight: bold; margin-top: 20px;}
+
+/* Header / Task bar */
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--dark-green); color: #fff;
+  display: none; align-items: center; justify-content: space-between; padding: 12px 16px;
+}
+.header-left, .header-right { display: flex; align-items: center; gap: 12px; }
+.app-title { font-weight: bold; font-size: 1.4em; }
+.icon-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn img { display: block; }
+.hamburger { cursor: pointer; padding: 6px; margin-left: 4px; }
+.hamburger span { display: block; width: 26px; height: 3px; background: #fff; margin: 5px 0; border-radius: 2px;}
+
+/* Language dropdown */
+.lang-dropdown { position: absolute; right: 64px; top: 58px; background: #fff; color: var(--dark-green); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: none; min-width: 160px; overflow: hidden; z-index: 20; }
+.lang-dropdown.active { display: block; }
+.lang-dropdown button { display: block; width: 100%; padding: 10px 14px; background: #fff; color: var(--dark-green); border: none; text-align: left; cursor: pointer; }
+.lang-dropdown button:hover { background: #f1f5f1; }
+
+/* Menu overlay */
+.menu-overlay { display: none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index: 999; align-items: center; justify-content: center; }
+.menu-overlay.active { display: flex;}
+.menu-content { background: #fff; padding:32px 24px; border-radius: 12px; text-align: center; min-width: 240px;}
+.menu-content a { display: block; color: var(--dark-green); text-decoration: none; font-size: 1.1em; padding: 12px 0; border-radius: 8px; }
+.menu-content a:hover { color: var(--medium-green); background: #f6fbf5;}
+
+/* Screens */
+.screen { display: none; width: 100%; }
+.container { width: min(1100px, 92vw); margin: 0 auto; }
+.back-btn { background: transparent; color: var(--dark-green); border: 1px solid var(--dark-green); padding: 8px 12px; border-radius: 6px; cursor: pointer; margin: 16px 0; }
+.back-btn:hover { background: var(--light-green); }
+
+/* Home + Slideshow */
+#home { position: relative; min-height: 100vh; }
+#homepage-slideshow { position: fixed; inset: 0; width: 100%; height:100%; z-index:0; }
+#homepage-slideshow .slide { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; background-size:cover; background-position:center; transition:opacity 0.7s ease-in-out; }
+#homepage-slideshow .slide.active { opacity:1; }
+#home .content { position:relative; z-index:2; color:#fff; padding-top: 80px; }
+.hero { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 140px); text-align: center; padding: 20px 0; }
+#home h2 { font-size: 3em; margin: 0 0 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+.subtitle { opacity: 0.95; margin-bottom: 22px; }
+.home-buttons { display: flex; gap:24px; justify-content:center; flex-wrap: wrap; margin: 30px 0 10px; }
+.cta-col { width: min(380px, 90vw); }
+.cta-col button { width: 100%; min-height: 220px; font-size: 1.9em; text-align:center; border: none; border-radius: 14px; background: var(--medium-green); color: #fff; box-shadow: 0 10px 24px rgba(0,0,0,0.25); }
+.cta-col button:hover { background: var(--darker-green); }
+
+/* About section inside scrollable part */
+.scroll-section { padding: 30px 0 60px; }
+.about-us-box { background: rgba(21,77,30,0.96); color: #fff; border-radius: 12px; padding:18px; margin: 20px auto 0 auto; width:min(780px, 92vw); box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+.about-us-box h4 { margin: 0 0 8px; }
+
+/* Results grid */
+.property-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; margin: 20px 0 40px; }
+.property-card { background: var(--light-green); border-radius: 12px; overflow: hidden; border: 1px solid #b8d9a0; }
+.property-card img { width:100%; height:180px; object-fit:cover; display: block; }
+.property-card .info { padding:14px; color: #0f2a14; }
+.property-card .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 0.95em; margin-top: 8px; }
+.property-card .actions { display:flex; justify-content:space-between; gap:8px; margin-top:14px; }
+.badge { display:inline-block; padding: 4px 8px; font-size: 0.8em; border-radius: 999px; background:#fff; color:#245e1f; border: 1px solid #a6c89a; }
+.badge.sold { background:#fff0f0; color:#a10d0d; border-color:#f1b3b3; font-weight: 600; }
+
+/* Buyer */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row > * { width: 100%; }
+select, input[type="text"], input[type="tel"], input[type="number"], textarea { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5c0; font-size: 1em; }
+label { font-weight: 600; margin-top: 8px; display: inline-block; }
+
+/* Profile modal */
+.modal-overlay { position: fixed; inset: 0; background: var(--overlay); z-index: 1001; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.active { display: flex; }
+.modal-card { width: min(520px, 96vw); background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); overflow: hidden; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--dark-green); color: #fff; }
+.modal-body { padding: 16px; color: var(--dark-green); }
+.address-box { border: 1px solid #dce9d2; background: #f7fbf4; border-radius: 12px; padding: 12px; }
+.modal-actions { display:flex; justify-content:flex-end; gap: 10px; padding: 12px 16px 16px; }
+.close-x { cursor: pointer; opacity: 0.9; }
+
+/* Address screen */
+.card { background: #fff; border: 1px solid #e4efdd; border-radius: 12px; padding: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+
+/* Buttons */
+button { background:var(--medium-green); color:#fff; border:none; padding:12px 16px; border-radius:8px; font-size:1.05em; cursor:pointer; }
+button:hover { background:var(--darker-green);} 
+button.ghost { background: transparent; color: var(--dark-green); border: 1px solid var(--dark-green); }
+
+@media(max-width: 800px){
+  #home h2{font-size:2.2em;} 
+  .home-buttons{flex-direction:column; align-items: center; gap: 16px;}
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+  <!-- Splash / Front Page -->
+  <div class="screen" id="frontPage" aria-hidden="true">
+    <img src="landmark_logo.png" alt="Landmark Logo" />
+    <div class="app-name">LandMark</div>
+  </div>
+
+  <!-- Header / Task bar -->
+  <header id="mainHeader" role="banner">
+    <div class="header-left">
+      <img src="logo.png" alt="Logo" style="height:38px;">
+      <div class="app-title">LandMark</div>
+    </div>
+    <div class="header-right">
+      <div id="languageButton" class="icon-btn" title="Select Language" aria-haspopup="true" aria-expanded="false">
+        <img src="language.png" alt="Language" style="height:28px;">
+      </div>
+      <img src="profile.png" id="profileButton" style="height:34px;border-radius:50%;cursor:pointer;" title="Profile" alt="Profile">
+      <div class="hamburger" onclick="toggleMenu()" aria-label="Open Menu" aria-controls="menuOverlay" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <div id="langDropdown" class="lang-dropdown" role="menu" aria-label="Language selector">
+      <button data-lang="en">English</button>
+      <button data-lang="ml">Malayalam</button>
+      <button data-lang="hi">Hindi</button>
+      <button data-lang="ta">Tamil</button>
+    </div>
+  </header>
+
+  <!-- Hamburger Menu -->
+  <div class="menu-overlay" id="menuOverlay" role="dialog" aria-modal="true">
+    <div class="menu-content">
+      <a href="#" onclick="closeMenuAndShow('home')">Home</a>
+      <a href="#" onclick="closeMenuAndShow('about')">About</a>
+      <a href="#" onclick="closeMenuAndShow('buyer')">Buy</a>
+      <a href="#" onclick="closeMenuAndShow('seller')">Sell</a>
+      <a href="#" onclick="closeMenuAndShow('myAds')">My ADS</a>
+      <a href="#" onclick="closeMenuAndShow('myCart')">My Cart</a>
+      <a href="#" onclick="openProfileModal(); return false;">Profile</a>
+      <a href="#" onclick="closeMenuAndShow('address')">Address</a>
+    </div>
+  </div>
+
+  <!-- Home Screen -->
+  <div class="screen" id="home">
+    <div id="homepage-slideshow" aria-hidden="true">
+      <div class="slide active" style="background-image:url('https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/261101/pexels-photo-261101.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/323775/pexels-photo-323775.jpeg');"></div>
+    </div>
+    <div class="content">
+      <div class="container">
+        <div class="hero">
+          <h2>LandMark</h2>
+          <div class="subtitle">Trusted, transparent, and simple real estate solutions across Kerala.</div>
+          <div class="home-buttons">
+            <div class="cta-col"><button onclick="showScreen('buyer')">I want to Purchase</button></div>
+            <div class="cta-col"><button onclick="showScreen('seller')">I want to Sell</button></div>
+          </div>
+        </div>
+        <div class="scroll-section">
+          <div class="about-us-box" id="aboutUsBox">
+            <h4>About Us</h4>
+            <p>We help people buy and sell properties across Kerala. Trusted, transparent, and simple real estate solutions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Screen (kept, but About also present on Home scroll) -->
+  <div class="screen container" id="about">
+    <button onclick="goBack()" class="back-btn">← Back</button>
+    <h2>About Us</h2>
+    <p>We are the LandMark team. We help people buy or sell properties.</p>
+  </div>
+
+  <!-- Buyer Screen -->
+  <div class="screen container" id="buyer">
+    <button onclick="goBack()" class="back-btn">← Back</button>
+    <h2>Search Properties</h2>
+    <div class="card">
+      <div class="form-row">
+        <div>
+          <label for="propertyTypeSelect">Property Type</label>
+          <select id="propertyTypeSelect">
+            <option value="house" selected>House</option>
+            <option value="land">Land</option>
+          </select>
+        </div>
+        <div id="bhkWrapper">
+          <label for="bhkSelect">BHK</label>
+          <select id="bhkSelect">
+            <option value="1">1BHK</option>
+            <option value="2" selected>2BHK</option>
+            <option value="3">3BHK</option>
+            <option value="4">4BHK</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px;">
+        <button onclick="showResults()">Search</button>
+        <button class="ghost" onclick="resetBuyerForm()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div class="screen container" id="results">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2 id="resultsHeading">Results</h2>
+    <div class="property-grid" id="resultsList"></div>
+  </div>
+
+  <!-- Property Details Screen -->
+  <div class="screen container" id="propertyDetail">
+    <button class="back-btn" onclick="showScreen('results')">← Back to Results</button>
+    <div id="propertyDetailCard" class="card"></div>
+  </div>
+
+  <!-- My Ads -->
+  <div class="screen container" id="myAds">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>My ADS</h2>
+    <div id="adsList" class="property-grid"></div>
+  </div>
+
+  <!-- My Cart -->
+  <div class="screen container" id="myCart">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>My Cart</h2>
+    <div id="cartList" class="property-grid"></div>
+  </div>
+
+  <!-- Address Screen -->
+  <div class="screen container" id="address">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>Address</h2>
+    <div class="card">
+      <form id="addressForm" onsubmit="event.preventDefault(); saveAddress();">
+        <div class="form-row">
+          <div>
+            <label for="fullName">Full Name</label>
+            <input id="fullName" name="fullName" type="text" placeholder="Your name" required />
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" placeholder="98765 43210" required />
+          </div>
+        </div>
+        <label for="addr1">Address Line</label>
+        <input id="addr1" name="addr1" type="text" placeholder="Street, area, locality" required />
+        <div class="form-row">
+          <div>
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" placeholder="Kochi" required />
+          </div>
+          <div>
+            <label for="state">State</label>
+            <input id="state" name="state" type="text" placeholder="Kerala" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="pincode">Pincode</label>
+            <input id="pincode" name="pincode" type="number" placeholder="682035" required />
+          </div>
+          <div>
+            <label for="landmark">Nearest Landmark</label>
+            <input id="landmark" name="landmark" type="text" placeholder="Near Lulu Mall" />
+          </div>
+        </div>
+        <div style="margin-top: 14px; display:flex; gap: 10px;">
+          <button type="submit">Save Address</button>
+          <span id="addressSavedMsg" style="align-self:center; color: #2c7a2c; display:none;">Saved ✓</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div id="profileModalTitle">Profile</div>
+        <div class="close-x" onclick="closeProfileModal()" aria-label="Close">✕</div>
+      </div>
+      <div class="modal-body">
+        <h3 style="margin: 0 0 8px;">Saved Address</h3>
+        <div id="profileAddressBox" class="address-box">
+          <div>No address saved yet.</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost" onclick="closeProfileModal()">Close</button>
+        <button onclick="closeProfileModal(); showScreen('address');">Edit</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+let screens = null;
+let slideshowTimer = null, currentSlideIndex = 0;
+let currentResults = [];
+
+const HOUSE_IMAGES = [
+  'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg',
+  'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg',
+  'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg',
+  'https://images.pexels.com/photos/261101/pexels-photo-261101.jpeg',
+  'https://images.pexels.com/photos/323775/pexels-photo-323775.jpeg',
+  'https://images.pexels.com/photos/186077/pexels-photo-186077.jpeg',
+  'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg',
+  'https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg'
+];
+// Vecteezy placeholder image URLs with safe fallbacks to Pexels (to avoid broken images)
+const LAND_IMAGES_PRIMARY = [
+  'https://static.vecteezy.com/system/resources/previews/006/322/997/non_2x/green-grass-field-with-blue-sky-free-photo.jpg',
+  'https://static.vecteezy.com/system/resources/previews/004/999/306/non_2x/green-meadow-and-blue-sky-free-photo.jpg',
+  'https://static.vecteezy.com/system/resources/previews/003/730/582/non_2x/green-field-free-photo.jpg',
+  'https://static.vecteezy.com/system/resources/previews/021/611/518/non_2x/abandoned-land-plot-free-photo.jpg',
+  'https://static.vecteezy.com/system/resources/previews/005/612/464/non_2x/summer-field-free-photo.jpg'
+];
+const LAND_IMAGES_FALLBACK = [
+  'https://images.pexels.com/photos/2811675/pexels-photo-2811675.jpeg',
+  'https://images.pexels.com/photos/167702/pexels-photo-167702.jpeg',
+  'https://images.pexels.com/photos/167684/pexels-photo-167684.jpeg',
+  'https://images.pexels.com/photos/572688/pexels-photo-572688.jpeg',
+  'https://images.pexels.com/photos/158827/field-corn-air-frisch-158827.jpeg'
+];
+
+const LANDMARKS = [
+  'Near Lulu Mall', 'Close to Infopark', 'Near Marine Drive', 'By Edappally Metro', 'Near MG Road', 'Near Vyttila Hub'
+];
+const LOCATIONS = ['Kochi', 'Thrissur', 'Trivandrum', 'Calicut', 'Kottayam'];
+const NEAREST_PLACES = [
+  'Hospital, School, Supermarket',
+  'Temple, Park, Bus Stop',
+  'Church, Market, ATM',
+  'Mosque, Pharmacy, Metro Station',
+  'Lakefront, Gym, Cafe'
+];
+
+window.onload = () => {
+  screens = document.querySelectorAll('.screen');
+
+  setTimeout(() => {
+    const fp = document.getElementById('frontPage');
+    if (fp) fp.style.display = 'none';
+    document.getElementById('mainHeader').style.display='flex';
+    showScreen('home');
+    startSlideshow();
+    const about = document.getElementById('aboutUsBox');
+    if (about) about.style.display='block';
+    loadAddressFromStorage();
+    attachBuyerListeners();
+  }, 2000);
+
+  // Language dropdown behavior
+  const langBtn = document.getElementById('languageButton');
+  const langDropdown = document.getElementById('langDropdown');
+  if (langBtn && langDropdown) {
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const active = langDropdown.classList.toggle('active');
+      langBtn.setAttribute('aria-expanded', active ? 'true' : 'false');
+    });
+    langDropdown.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        localStorage.setItem('landmark.language', btn.dataset.lang || 'en');
+        langDropdown.classList.remove('active');
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (!langDropdown.contains(e.target)) langDropdown.classList.remove('active');
+    });
+  }
+
+  // Profile modal open
+  const profileBtn = document.getElementById('profileButton');
+  if (profileBtn) {
+    profileBtn.addEventListener('click', openProfileModal);
+  }
+};
+
+function showScreen(id) {
+  if (!screens) screens = document.querySelectorAll('.screen');
+  screens.forEach(s => s.style.display = 'none');
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'block';
+}
+
+function goBack() { showScreen('home'); }
+
+function toggleMenu() {
+  let o = document.getElementById('menuOverlay');
+  const willOpen = !o.classList.contains('active');
+  o.classList.toggle('active');
+}
+
+function closeMenuAndShow(id) {
+  let o = document.getElementById('menuOverlay');
+  o.classList.remove('active');
+  if (id === 'myAds') renderAds();
+  if (id === 'myCart') renderCart();
+  if (id === 'address') loadAddressFromStorage();
+  if (id === 'home') startSlideshow();
+  showScreen(id);
+}
+
+function startSlideshow() {
+  let slides = document.querySelectorAll('#homepage-slideshow .slide');
+  if (!slides.length) return;
+  slides.forEach(s => s.classList.remove('active'));
+  slides[0].classList.add('active');
+  if (slideshowTimer) clearInterval(slideshowTimer);
+  currentSlideIndex = 0;
+  // Exactly 5s between pictures; no extra gap between last and first
+  slideshowTimer = setInterval(() => {
+    slides[currentSlideIndex].classList.remove('active');
+    currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+    slides[currentSlideIndex].classList.add('active');
+  }, 5000);
+}
+
+function attachBuyerListeners() {
+  const typeSel = document.getElementById('propertyTypeSelect');
+  const bhkWrap = document.getElementById('bhkWrapper');
+  if (typeSel && bhkWrap) {
+    const sync = () => { bhkWrap.style.display = typeSel.value === 'house' ? 'block' : 'none'; };
+    typeSel.addEventListener('change', sync);
+    sync();
+  }
+}
+
+function resetBuyerForm() {
+  const typeSel = document.getElementById('propertyTypeSelect');
+  const bhkSel = document.getElementById('bhkSelect');
+  if (typeSel) typeSel.value = 'house';
+  if (bhkSel) bhkSel.value = '2';
+  attachBuyerListeners();
+}
+
+function showResults() {
+  const typeSel = document.getElementById('propertyTypeSelect');
+  const bhkSel = document.getElementById('bhkSelect');
+  const propertyType = typeSel ? typeSel.value : 'house';
+  const bhk = bhkSel ? parseInt(bhkSel.value, 10) : 2;
+  const heading = document.getElementById('resultsHeading');
+
+  if (propertyType === 'land') {
+    currentResults = getLandResults();
+    if (heading) heading.textContent = 'Land Results';
+  } else {
+    currentResults = getHouseResults(bhk);
+    if (heading) heading.textContent = `${bhk}BHK House Results`;
+  }
+
+  renderResults(currentResults);
+  showScreen('results');
+}
+
+function getHouseResults(bhk) {
+  const results = [];
+  for (let i = 0; i < 8; i++) {
+    const image = HOUSE_IMAGES[i % HOUSE_IMAGES.length];
+    const location = LOCATIONS[i % LOCATIONS.length];
+    const priceLakhs = 45 + i * 5;
+    const ageYears = (i % 2 === 0) ? (2 + i) : (1 + i);
+    const lm = LANDMARKS[(i + 1) % LANDMARKS.length];
+    results.push({
+      id: `H${i+1}`,
+      type: 'house',
+      title: `${bhk}BHK House in ${location}`,
+      sqft: 900 + (i * 120),
+      price: `₹${priceLakhs} Lakhs`,
+      location,
+      age: `${ageYears} years`,
+      landmark: lm,
+      image,
+      bhk
+    });
+  }
+  return results;
+}
+
+function getLandResults() {
+  const results = [];
+  for (let i = 0; i < 6; i++) {
+    const imgPrimary = LAND_IMAGES_PRIMARY[i % LAND_IMAGES_PRIMARY.length];
+    const imgFallback = LAND_IMAGES_FALLBACK[i % LAND_IMAGES_FALLBACK.length];
+    const location = LOCATIONS[(i + 2) % LOCATIONS.length];
+    const cents = 5 + i * 2;
+    const priceLakhs = 10 + i * 3;
+    const lm = LANDMARKS[(i + 2) % LANDMARKS.length];
+    results.push({
+      id: `L${i+1}`,
+      type: 'land',
+      title: `${cents} cents land in ${location}`,
+      area: `${cents} cents`,
+      price: `₹${priceLakhs} Lakhs`,
+      location,
+      age: 'N/A',
+      landmark: lm,
+      image: imgPrimary,
+      imageFallback: imgFallback
+    });
+  }
+  return results;
+}
+
+function renderResults(items) {
+  const grid = document.getElementById('resultsList');
+  if (!grid) return;
+  grid.innerHTML = '';
+  items.forEach((it, idx) => {
+    const imgOnError = it.type === 'land' && it.imageFallback
+      ? `this.onerror=null; this.src='${it.imageFallback}';`
+      : '';
+    const metaLeft = it.type === 'house' ? `<div><strong>${it.sqft}</strong> sqft</div>` : `<div><strong>${it.area}</strong></div>`;
+    const metaRight = `<div><strong>Location:</strong> ${it.location}</div>`;
+    const infoHTML = `
+      <div class="property-card">
+        <img src="${it.image}" alt="${it.title}" onerror="${imgOnError}">
+        <div class="info">
+          <h3>${it.title}</h3>
+          <div class="meta">
+            ${metaLeft}
+            <div><strong>Price:</strong> ${it.price}</div>
+            <div><strong>Age:</strong> ${it.age}</div>
+            <div><strong>Landmark:</strong> ${it.landmark}</div>
+            ${metaRight}
+          </div>
+          <div class="actions">
+            <span class="badge">ID: ${it.id}</span>
+            <button onclick="openPropertyDetail(${idx})">Enquire Now</button>
+          </div>
+        </div>
+      </div>`;
+    grid.insertAdjacentHTML('beforeend', infoHTML);
+  });
+}
+
+function openPropertyDetail(index) {
+  const it = currentResults[index];
+  if (!it) return;
+  const detail = document.getElementById('propertyDetailCard');
+  const distances = [
+    `${(1.2 + (index % 3) * 1.5).toFixed(1)} km from town center`,
+    'Bus Stop within 400 m',
+    'Metro within 1.5 km'
+  ];
+  const nearest = NEAREST_PLACES[index % NEAREST_PLACES.length];
+  const imageTag = it.type === 'land'
+    ? `<img src="${it.image}" alt="${it.title}" style="width:100%; height:280px; object-fit:cover;" onerror="this.onerror=null; this.src='${it.imageFallback || HOUSE_IMAGES[0]}';">`
+    : `<img src="${it.image}" alt="${it.title}" style="width:100%; height:280px; object-fit:cover;">`;
+
+  detail.innerHTML = `
+    ${imageTag}
+    <div style="padding: 12px 4px;">
+      <h2 style="margin: 8px 0 6px;">${it.title}</h2>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px 14px;">
+        <div><strong>Price:</strong> ${it.price}</div>
+        <div><strong>Location:</strong> ${it.location}</div>
+        ${it.type === 'house' ? `<div><strong>Size:</strong> ${it.sqft} sqft</div><div><strong>BHK:</strong> ${it.bhk}</div>` : `<div><strong>Area:</strong> ${it.area}</div><div><strong>Type:</strong> Residential Plot</div>`}
+        <div><strong>Age:</strong> ${it.age}</div>
+        <div><strong>Landmark:</strong> ${it.landmark}</div>
+      </div>
+      <div style="margin-top: 12px;">
+        <h4 style="margin: 8px 0 6px;">Distances & Nearest Places</h4>
+        <ul style="margin: 0 0 8px 18px; padding: 0;">
+          <li>${distances[0]}</li>
+          <li>${distances[1]}</li>
+          <li>${distances[2]}</li>
+          <li>Nearest: ${nearest}</li>
+        </ul>
+      </div>
+      <div style="display:flex; gap: 10px; margin-top: 10px;">
+        <button onclick="alert('Your enquiry has been noted. The seller will contact you shortly.')">Send Enquiry</button>
+        <button class="ghost" onclick="addToCart('${it.id}')">Add to Cart</button>
+      </div>
+    </div>`;
+
+  showScreen('propertyDetail');
+}
+
+function addToCart(id) {
+  const item = currentResults.find(x => x.id === id);
+  if (!item) return;
+  const key = 'landmark.cart';
+  const cart = JSON.parse(localStorage.getItem(key) || '[]');
+  cart.push({ id: item.id, title: item.title, price: item.price, image: item.image, soldOut: false });
+  localStorage.setItem(key, JSON.stringify(cart));
+  alert('Added to cart');
+}
+
+function renderAds() {
+  const list = document.getElementById('adsList');
+  const ads = JSON.parse(localStorage.getItem('landmark.ads') || '[]');
+  list.innerHTML = '';
+  if (!ads.length) {
+    list.innerHTML = '<div class="card">No ads yet.</div>';
+    return;
+  }
+  ads.forEach(a => {
+    list.insertAdjacentHTML('beforeend', `
+      <div class="property-card">
+        <img src="${a.image || HOUSE_IMAGES[2]}" alt="${a.title || 'Ad'}" onerror="this.onerror=null; this.src='${HOUSE_IMAGES[2]}';">
+        <div class="info">
+          <h3>${a.title || 'Property for Sale/Rent'}</h3>
+          <div class="meta">
+            <div><strong>Price:</strong> ${a.price || 'On request'}</div>
+            <div><strong>Status:</strong> ${a.soldOut ? '<span class="badge sold">Sold Out</span>' : '<span class="badge">Available</span>'}</div>
+          </div>
+        </div>
+      </div>
+    `);
+  });
+}
+
+function renderCart() {
+  const list = document.getElementById('cartList');
+  const cart = JSON.parse(localStorage.getItem('landmark.cart') || '[]');
+  list.innerHTML = '';
+  if (!cart.length) {
+    list.innerHTML = '<div class="card">Your cart is empty.</div>';
+    return;
+  }
+  cart.forEach(c => {
+    list.insertAdjacentHTML('beforeend', `
+      <div class="property-card">
+        <img src="${c.image || HOUSE_IMAGES[1]}" alt="${c.title || 'Cart Item'}" onerror="this.onerror=null; this.src='${HOUSE_IMAGES[1]}';">
+        <div class="info">
+          <h3>${c.title || 'Property'}</h3>
+          <div class="meta">
+            <div><strong>Price:</strong> ${c.price || 'On request'}</div>
+            <div>${c.soldOut ? '<span class="badge sold">Sold Out</span>' : '<span class="badge">In Cart</span>'}</div>
+          </div>
+        </div>
+      </div>
+    `);
+  });
+}
+
+/* Address: autosave + profile */
+function getAddressFormData() {
+  const get = id => (document.getElementById(id) || {}).value || '';
+  return {
+    fullName: get('fullName').trim(),
+    phone: get('phone').trim(),
+    addr1: get('addr1').trim(),
+    city: get('city').trim(),
+    state: get('state').trim(),
+    pincode: get('pincode').trim(),
+    landmark: get('landmark').trim()
+  };
+}
+
+function setAddressFormData(data) {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  set('fullName', data.fullName);
+  set('phone', data.phone);
+  set('addr1', data.addr1);
+  set('city', data.city);
+  set('state', data.state);
+  set('pincode', data.pincode);
+  set('landmark', data.landmark);
+}
+
+function saveAddress(showTick = true) {
+  const data = getAddressFormData();
+  localStorage.setItem('landmark.address', JSON.stringify(data));
+  if (showTick) {
+    const msg = document.getElementById('addressSavedMsg');
+    if (msg) { msg.style.display = 'inline'; setTimeout(() => msg.style.display = 'none', 1400); }
+  }
+  refreshProfileAddressBox();
+}
+
+function loadAddressFromStorage() {
+  const raw = localStorage.getItem('landmark.address');
+  if (raw) {
+    try { setAddressFormData(JSON.parse(raw)); } catch(_){}
+  }
+  const form = document.getElementById('addressForm');
+  if (form && !form.dataset.bound) {
+    const debounced = debounce(() => saveAddress(false), 400);
+    form.addEventListener('input', debounced);
+    form.dataset.bound = '1';
+  }
+  refreshProfileAddressBox();
+}
+
+function refreshProfileAddressBox() {
+  const box = document.getElementById('profileAddressBox');
+  if (!box) return;
+  const addr = JSON.parse(localStorage.getItem('landmark.address') || 'null');
+  if (!addr || !(addr.fullName || addr.phone || addr.addr1)) {
+    box.innerHTML = '<div>No address saved yet.</div>';
+    return;
+  }
+  box.innerHTML = `
+    <div><strong>${addr.fullName || ''}</strong></div>
+    <div>${addr.addr1 || ''}</div>
+    <div>${addr.city || ''}${addr.state ? ', ' + addr.state : ''} ${addr.pincode || ''}</div>
+    <div>${addr.landmark ? ('Landmark: ' + addr.landmark) : ''}</div>
+    <div>${addr.phone ? ('Phone: ' + addr.phone) : ''}</div>
+  `;
+}
+
+function openProfileModal() {
+  refreshProfileAddressBox();
+  const modal = document.getElementById('profileModal');
+  if (modal) modal.classList.add('active');
+}
+function closeProfileModal() {
+  const modal = document.getElementById('profileModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function debounce(fn, delay) {
+  let t = null;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+</script>
+</body>
+</html>
