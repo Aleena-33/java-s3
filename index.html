@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landmark App</title>
+<style>
+:root {
+  --dark-green: #154d1e;
+  --darker-green: #0f3a18;
+  --medium-green: #407d3d;
+  --light-green: #cce8bb;
+  --white: #ffffff;
+  --soft-white: #f8f8f8;
+  --footer-gray: #222;
+  --footer-light: #ddd;
+  --overlay-bg: rgba(0, 0, 0, 0.8);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--soft-white);
+  color: var(--dark-green);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* SPLASH SCREEN - full green, centered logo; background color will be synced to logo */
+#frontPage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #154d1e; /* fallback */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.5s ease-out;
+  padding: 0;
+  margin: 0;
+}
+
+#frontPage img {
+  max-width: 90vw;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin: 0;
+  animation: fadeInUp 1s ease-out;
+}
+
+#frontPage .app-name {
+  color: white;
+  font-size: 2.5em;
+  font-weight: bold;
+  margin-top: 20px;
+  animation: fadeInUp 1s ease-out 0.3s both;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HEADER */
+header {
+  background: var(--dark-green);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  position: relative;
+  z-index: 100;
+}
+
+header img.logo {
+  height: 40px;
+}
+
+.app-title {
+  font-size: 1.7em;
+  font-weight: bold;
+  color: white;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* HEADER ACTIONS: language + profile + hamburger */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.1); }
+
+.header-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+  cursor: pointer;
+}
+
+/* HAMBURGER MENU */
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  padding: 5px;
+  z-index: 200;
+}
+
+.hamburger span {
+  width: 25px;
+  height: 3px;
+  background: white;
+  margin: 3px 0;
+  transition: 0.3s;
+  border-radius: 2px;
+}
+
+.hamburger.active span:nth-child(1) { transform: rotate(-45deg) translate(-5px, 6px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(45deg) translate(-5px, -6px); }
+
+/* MENU OVERLAY */
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--overlay-bg);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 150;
+  animation: fadeIn 0.3s ease-out;
+}
+.menu-overlay.active { display: flex; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.menu-content {
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  min-width: 300px;
+  animation: slideInUp 0.3s ease-out;
+}
+
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(50px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.menu-content a {
+  display: block;
+  color: var(--dark-green);
+  text-decoration: none;
+  font-size: 1.2em;
+  font-weight: bold;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+  transition: color 0.3s;
+}
+.menu-content a:hover { color: var(--medium-green); }
+.menu-content a:last-child { border-bottom: none; }
+
+/* language dropdown */
+.lang-dropdown { position: relative; }
+.lang-menu {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  background: white;
+  color: var(--dark-green);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  padding: 8px 0;
+  display: none;
+  min-width: 160px;
+  z-index: 160;
+}
+.lang-menu.active { display: block; }
+.lang-menu button {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.lang-menu button:hover { background: #f3f3f3; }
+
+/* profile popup */
+.profile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 300;
+}
+.profile-overlay.active { display: flex; }
+.profile-card {
+  background: white;
+  color: var(--dark-green);
+  border-radius: 16px;
+  padding: 24px;
+  width: min(90vw, 420px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+.profile-card h3 { margin-bottom: 12px; }
+.profile-details { line-height: 1.7; margin-bottom: 16px; }
+.profile-card .edit-btn {
+  width: 100%;
+  background: var(--dark-green);
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* SCREENS */
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  min-height: calc(100vh - 80px);
+}
+
+/* HOME PAGE - UPDATED WITH SLIDESHOW */
+#home {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 0 60px 0;
+  margin: 0;
+  width: 100vw;
+  max-width: none;
+  overflow: hidden;
+}
+
+#homepage-slideshow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+#homepage-slideshow .slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 600ms ease-in-out;
+}
+#homepage-slideshow .slide.active { opacity: 1; }
+
+#home::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1;
+}
+
+#home .content { position: relative; z-index: 2; color: white; }
+#home h2 { font-size: 3em; margin-bottom: 40px; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); }
+
+/* TWO-COLUMN CTA LAYOUT - larger, centered */
+#home .home-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+.cta-col { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.cta-col button { width: 100%; height: 100%; min-height: 180px; font-size: 1.6em; padding: 34px 20px; }
+
+/* ABOUT US BOX now in scrollable flow */
+.about-us-box {
+  position: static;
+  width: min(92vw, 720px);
+  background: rgba(21, 77, 30, 0.95);
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+  font-size: 0.95em;
+  line-height: 1.6;
+  margin: 40px auto 0 auto;
+}
+.about-us-box h4 { margin-bottom: 10px; font-size: 1.2em; }
+
+/* BUTTONS */
+button {
+  background: var(--medium-green);
+  border: none;
+  color: var(--white);
+  padding: 15px 30px;
+  border-radius: 10px;
+  font-size: 1.2em;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 250px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+button:hover { background: var(--darker-green); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); }
+button:active { transform: translateY(0); }
+button.back-btn { background: var(--dark-green); color: white; padding: 8px 15px; font-size: 1em; border-radius: 6px; min-width: auto; margin-bottom: 20px; align-self: flex-start; }
+
+/* ABOUT PAGE */
+#about { background: var(--soft-white); padding: 40px 20px; }
+#about h2 { color: var(--dark-green); margin-bottom: 30px; font-size: 2.5em; }
+#about p { font-size: 1.2em; line-height: 1.8; color: var(--dark-green); max-width: 800px; margin: 0 auto 20px auto; text-align: left; }
+
+/* CITIES */
+#cities { background: var(--soft-white); padding: 40px 20px; }
+#cities h2 { color: var(--dark-green); margin-bottom: 30px; font-size: 2.5em; }
+.cities-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+.city-card { background: var(--light-green); background-size: cover; background-position: center; border-radius: 15px; padding: 30px 20px; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; position: relative; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
+.city-card::before { content: ''; position: absolute; inset: 0; background: rgba(21, 77, 30, 0.4); border-radius: 15px; transition: background 0.3s ease; }
+.city-card:hover::before { background: rgba(15, 58, 24, 0.7); }
+.city-card h3, .city-card p { position: relative; z-index: 1; color: white; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); }
+.city-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); }
+.city-card h3 { font-size: 1.3em; margin-bottom: 10px; }
+.city-card p { font-size: 0.9em; }
+
+/* CONTACT */
+#contact { background: var(--soft-white); padding: 40px 20px; }
+#contact h2 { color: var(--dark-green); margin-bottom: 30px; font-size: 2.5em; }
+.social-links { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 40px; }
+.social-link { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--dark-green); transition: all 0.3s ease; padding: 20px; border-radius: 15px; background: var(--light-green); min-width: 120px; }
+.social-link:hover { background: var(--medium-green); color: white; transform: translateY(-5px); }
+.social-link img { width: 48px; height: 48px; margin-bottom: 10px; object-fit: contain; }
+.social-link span { font-weight: bold; }
+
+/* PROPERTY CARDS */
+.property-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 30px; }
+.property-card { background: var(--light-green); border-radius: 15px; overflow: hidden; text-align: left; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); position: relative; }
+.property-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2); }
+.property-card img { width: 100%; height: 180px; object-fit: cover; }
+.property-card .sold-out {
+  position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.75); color: #fff; padding: 6px 10px; border-radius: 6px; font-weight: bold; }
+.property-card .info { padding: 20px; }
+.property-card .actions { display: flex; justify-content: space-around; margin: 15px 0; gap: 10px; flex-wrap: wrap; }
+.property-card .actions button { min-width: auto; padding: 10px 15px; font-size: 0.9em; }
+
+/* Pagination */
+.pagination { display: flex; justify-content: center; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+.pagination button { min-width: auto; padding: 10px 15px; font-size: 1em; }
+
+/* FORMS */
+form { max-width: 500px; margin: 0 auto; text-align: left; }
+form input, form select, form textarea { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 2px solid var(--medium-green); font-size: 1em; transition: border-color 0.3s; }
+form input:focus, form select:focus, form textarea:focus { outline: none; border-color: var(--dark-green); }
+form button { width: 100%; margin-top: 20px; }
+
+/* Address card redesign */
+.address-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+.address-card h4 { margin-bottom: 10px; }
+
+/* FOOTER */
+footer { background: var(--footer-gray); color: var(--footer-light); padding: 30px 20px; text-align: center; margin-top: auto; font-size: 0.9em; }
+footer a { color: var(--footer-light); text-decoration: none; margin: 0 8px; transition: color 0.3s; }
+footer a:hover { color: var(--medium-green); }
+
+/* BHK modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 260; }
+.modal-overlay.active { display: flex; }
+.modal-card { background: #fff; color: var(--dark-green); width: min(92vw, 420px); border-radius: 14px; padding: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.25); }
+.modal-card h3 { margin-bottom: 12px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+
+/* RIPPLE EFFECT */
+.ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.6); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+@keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+/* Loading spinner */
+.loading-spinner { border: 4px solid var(--light-green); border-top: 4px solid var(--dark-green); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 40px auto; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  header { padding: 10px 12px; }
+  .app-title { font-size: 1.4em; }
+  #home h2 { font-size: 2.2em; }
+  #home .home-buttons { flex-direction: column; }
+  .cta-col button { min-height: 140px; font-size: 1.3em; }
+  button { min-width: 200px; padding: 12px 25px; font-size: 1.1em; }
+  .cities-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+  .social-links { gap: 20px; }
+  .social-link { min-width: 100px; padding: 15px; }
+  .property-grid { grid-template-columns: 1fr; }
+  .menu-content { margin: 20px; padding: 30px 20px; }
+  .about-us-box { width: 92%; margin-top: 24px; font-size: 0.9em; }
+}
+
+@media (max-width: 480px) {
+  #frontPage img { max-width: 85vw; max-height: 65vh; }
+  #frontPage .app-name { font-size: 2em; }
+  #home h2 { font-size: 1.8em; }
+  button { min-width: 180px; padding: 10px 20px; font-size: 1em; }
+  .cities-grid { grid-template-columns: 1fr; }
+  .social-links { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div class="screen" id="frontPage">
+  <img id="splashLogo" src="landmark_logo.png" alt="Landmark Logo">
+  <div class="app-name">LandMark</div>
+</div>
+
+<!-- HEADER -->
+<header id="mainHeader" style="display:none;">
+  <img class="logo" src="logo.png" alt="Logo">
+  <div class="app-title">LandMark</div>
+  <div class="header-actions">
+    <div class="lang-dropdown">
+      <button class="icon-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" title="Language">
+        <!-- Globe SVG -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z" stroke="white" stroke-width="2"/>
+          <path d="M3 12H21" stroke="white" stroke-width="2"/>
+          <path d="M12 3C14.7614 6.6 14.7614 17.4 12 21C9.23858 17.4 9.23858 6.6 12 3Z" stroke="white" stroke-width="2"/>
+        </svg>
+      </button>
+      <div class="lang-menu" id="langMenu" role="menu">
+        <button data-lang="en">English</button>
+        <button data-lang="ml">Malayalam</button>
+        <button data-lang="hi">Hindi</button>
+      </div>
+    </div>
+    <img id="profileAvatar" class="header-avatar" src="profile.png" alt="Profile" title="View Profile">
+    <div class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+</header>
+
+<!-- MENU OVERLAY -->
+<div class="menu-overlay" id="menuOverlay">
+  <div class="menu-content">
+    <a href="#" onclick="closeMenuAndShow('home')">Home</a>
+    <a href="#" onclick="closeMenuAndShow('about')">About</a>
+    <a href="#" onclick="closeMenuAndShow('cities')">Cities</a>
+    <a href="#" onclick="closeMenuAndShow('contact')">Contact</a>
+    <a href="#" onclick="closeMenuAndShow('support')">Support</a>
+    <a href="#" onclick="closeMenuAndShow('profile')">Profile</a>
+    <a href="#" onclick="closeMenuAndShow('myAds')">My ADS</a>
+    <a href="#" onclick="closeMenuAndShow('myCart')">My Cart</a>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="screen" id="home">
+  <!-- Slideshow background -->
+  <div id="homepage-slideshow">
+    <div class="slide active" style="background-image: url('landmark_background1.png');"></div>
+    <div class="slide" style="background-image: url('landmark_background2.png');"></div>
+    <div class="slide" style="background-image: url('landmark_background3.png');"></div>
+    <div class="slide" style="background-image: url('landmark_background4.png');"></div>
+    <div class="slide" style="background-image: url('landmark_background5.png');"></div>
+  </div>
+ 
+  <div class="content">
+    <h2 id="homepageTitle">LandMark</h2>
+    <div class="home-buttons">
+      <div class="cta-col">
+        <button onclick="showScreen('buyer')">I want to Purchase</button>
+      </div>
+      <div class="cta-col">
+        <button onclick="showScreen('seller')">I want to Sell</button>
+      </div>
+    </div>
+
+    <!-- About Us Box in scrollable flow -->
+    <div class="about-us-box" id="aboutUsBox">
+      <h4>About Us</h4>
+      <p>We help people buy and sell properties across Kerala. Trusted, transparent, and simple real estate solutions.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT SCREEN -->
+<div class="screen" id="about">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>About Us</h2>
+  <p>We are the LandMark team. We help people buy or sell properties, lands, houses, or shops across Kerala. Our mission is to make property transactions simple, transparent, and secure for everyone. With years of experience in the real estate market, we provide comprehensive services to both buyers and sellers, ensuring the best deals and smooth transactions.</p>
+  <p>Our team consists of experienced real estate professionals who understand the local market dynamics and are committed to providing personalized service to each client. Whether you're looking to buy your dream home or sell your property for the best price, LandMark is your trusted partner in real estate.</p>
+</div>
+
+<!-- CITIES SCREEN -->
+<div class="screen" id="cities">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>Our Cities</h2>
+  <div class="cities-grid">
+    <div class="city-card" onclick="alert('Thiruvananthapuram - Capital City')" style="background-image: url('thiruvananthapuram.png');">
+      <h3>Thiruvananthapuram</h3>
+      <p>Capital City</p>
+    </div>
+    <div class="city-card" onclick="alert('Kochi - Commercial Hub')" style="background-image: url('kochi.png');">
+      <h3>Kochi</h3>
+      <p>Commercial Hub</p>
+    </div>
+    <div class="city-card" onclick="alert('Kozhikode - Cultural Center')" style="background-image: url('Kozhikode.png');">
+      <h3>Kozhikode</h3>
+      <p>Cultural Center</p>
+    </div>
+    <div class="city-card" onclick="alert('Thrissur - Cultural Capital')" style="background-image: url('thrissur.png');">
+      <h3>Thrissur</h3>
+      <p>Cultural Capital</p>
+    </div>
+    <div class="city-card" onclick="alert('Kollam - Port City')" style="background-image: url('kollam.png');">
+      <h3>Kollam</h3>
+      <p>Port City</p>
+    </div>
+    <div class="city-card" onclick="alert('Palakkad - Gateway City')" style="background-image: url('palakkad.png');">
+      <h3>Palakkad</h3>
+      <p>Gateway City</p>
+    </div>
+    <div class="city-card" onclick="alert('Malappuram - Educational Hub')" style="background-image: url('malappuram.png');">
+      <h3>Malappuram</h3>
+      <p>Educational Hub</p>
+    </div>
+    <div class="city-card" onclick="alert('Kannur - Handloom City')" style="background-image: url('kannur.png');">
+      <h3>Kannur</h3>
+      <p>Handloom City</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT SCREEN -->
+<div class="screen" id="contact">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>Contact Us</h2>
+  <p>Get in touch with us through our social media channels</p>
+  <div class="social-links">
+    <a href="https://linkedin.com" class="social-link" target="_blank">
+      <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn">
+      <span>LinkedIn</span>
+    </a>
+    <a href="https://instagram.com" class="social-link" target="_blank">
+      <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram">
+      <span>Instagram</span>
+    </a>
+    <a href="https://facebook.com" class="social-link" target="_blank">
+      <img src="https://cdn-icons-png.flaticon.com/512/124/124010.png" alt="Facebook">
+      <span>Facebook</span>
+    </a>
+    <a href="https://twitter.com" class="social-link" target="_blank">
+      <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter">
+      <span>Twitter</span>
+    </a>
+    <a href="https://youtube.com" class="social-link" target="_blank">
+      <img src="https://cdn-icons-png.flaticon.com/512/174/174883.png" alt="YouTube">
+      <span>YouTube</span>
+    </a>
+    <a href="mailto:info@landmark.com" class="social-link">
+      <img src="https://cdn-icons-png.flaticon.com/512/732/732200.png" alt="Email">
+      <span>Email</span>
+    </a>
+  </div>
+</div>
+
+<!-- BUYER SCREEN -->
+<div class="screen" id="buyer">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>Search Properties</h2>
+  <form>
+    <select id="propertySearchType">
+      <option value="">Select Property Type</option>
+      <option value="house">House</option>
+      <option value="shop">Shop</option>
+      <option value="land">Land</option>
+      <option value="property">Property</option>
+    </select>
+    <input type="text" id="searchLocation" placeholder="Enter Location">
+    <button type="button" onclick="showResults()">Search</button>
+  </form>
+</div>
+
+<!-- SELLER SCREEN -->
+<div class="screen" id="seller">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>Seller Signup</h2>
+  <form id="sellerForm" onsubmit="event.preventDefault(); showReview();">
+    <input type="text" id="sellerName" placeholder="Full Name" required>
+    <input type="email" id="sellerEmail" placeholder="Email ID" required>
+    <input type="tel" id="sellerPhone" placeholder="Phone Number" required>
+    <select id="propertyTypeSell" required>
+      <option value="">Property Type</option>
+      <option value="house">House</option>
+      <option value="shop">Shop</option>
+      <option value="land">Land</option>
+      <option value="property">Property</option>
+    </select>
+    <input type="text" id="propertyLocation" placeholder="Location" required>
+    <input type="text" id="propertyPrice" placeholder="Price / Rent" required>
+    <textarea id="propertyDesc" placeholder="Description" rows="3" required></textarea>
+    <input type="file" id="propertyImages" accept="image/*" multiple>
+    <input type="text" id="propertyDocs" placeholder="Documentation Details" required>
+    <button type="submit">Save Property</button>
+  </form>
+</div>
+
+<!-- SELLER REVIEW -->
+<div class="screen" id="sellReview">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>Review Your Property</h2>
+  <div id="reviewDetails"></div>
+  <button onclick="finishSelling()">Finish & Add to Listings</button>
+</div>
+
+<!-- PROPERTY RESULTS -->
+<div class="screen" id="results">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2 id="resultsTitle">Available Properties</h2>
+  <div id="loadingIndicator" style="display:none;">
+    <div class="loading-spinner"></div>
+    <p>Loading properties...</p>
+  </div>
+  <div class="property-grid" id="resultsList"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- PROFILE SCREEN with redesigned Address -->
+<div class="screen" id="profile">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>My Profile</h2>
+  <div id="profileStepA">
+    <h3>Step A: Fill Details</h3>
+    <form id="profileFormA" onsubmit="event.preventDefault(); saveProfileA();">
+      <input type="file" id="profilePic" accept="image/*" onchange="autoSaveProfile()">
+      <input type="text" id="profileName" placeholder="Full Name" required onblur="autoSaveProfile()">
+      <input type="email" id="profileEmail" placeholder="Email ID" required onblur="autoSaveProfile()">
+      <input type="date" id="profileDOB" required onchange="autoSaveProfile()">
+      <input type="tel" id="profilePhone" placeholder="Phone Number" required onblur="autoSaveProfile()">
+      <select id="profileGender" required onchange="autoSaveProfile()">
+        <option value="">Select Gender</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+      <button type="submit">Save & Continue</button>
+    </form>
+  </div>
+
+  <div id="profileStepB" style="display:none;">
+    <h3>Step B: Address</h3>
+    <div class="address-card">
+      <button style="margin-bottom:12px;" onclick="window.open('https://maps.google.com','_blank')">Add Location</button>
+      <input type="text" id="address" placeholder="Enter Address" required onblur="autoSaveProfile()">
+      <input type="text" id="pincode" placeholder="Pincode" required onblur="autoSaveProfile()">
+      <input type="text" id="landmark" placeholder="Landmark" required onblur="autoSaveProfile()">
+      <button onclick="saveAddress()">Save Address</button>
+    </div>
+  </div>
+</div>
+
+<!-- MY ADS SCREEN -->
+<div class="screen" id="myAds">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>My ADS</h2>
+  <div class="property-grid" id="myAdsGrid"></div>
+</div>
+
+<!-- MY CART SCREEN -->
+<div class="screen" id="myCart">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>My Cart</h2>
+  <div class="property-grid" id="myCartGrid"></div>
+</div>
+
+<!-- ENQUIRY DETAILS SCREEN -->
+<div class="screen" id="enquiry">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>Enquiry Details</h2>
+  <div id="enquiryContainer" class="address-card" style="max-width:800px; margin: 0 auto; text-align:left;"></div>
+</div>
+
+<!-- PROFILE POPUP -->
+<div class="profile-overlay" id="profileOverlay" role="dialog" aria-modal="true">
+  <div class="profile-card">
+    <h3>Profile</h3>
+    <div class="profile-details" id="profileDetailsBox"></div>
+    <button class="edit-btn" onclick="closeProfilePopup(); showScreen('profile');">Edit</button>
+  </div>
+</div>
+
+<!-- BHK SELECTION MODAL -->
+<div class="modal-overlay" id="bhkModal">
+  <div class="modal-card">
+    <h3>Select BHK</h3>
+    <div id="bhkOptions" style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;">
+      <label><input type="radio" name="bhk" value="1BHK"> 1BHK</label>
+      <label><input type="radio" name="bhk" value="2BHK" checked> 2BHK</label>
+      <label><input type="radio" name="bhk" value="3BHK"> 3BHK</label>
+      <label><input type="radio" name="bhk" value="4BHK"> 4BHK</label>
+      <label><input type="radio" name="bhk" value="5BHK"> 5BHK</label>
+      <label><input type="radio" name="bhk" value="Any"> Any</label>
+    </div>
+    <div class="modal-actions">
+      <button onclick="confirmBhkSelection()">OK</button>
+      <button onclick="cancelBhkSelection()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT SCREEN -->
+<div class="screen" id="support">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <h2>Support</h2>
+  <p>Need help? Contact our support team:</p>
+  <div style="margin-top: 30px;">
+    <p><strong>Phone:</strong> +91 1234567890</p>
+    <p><strong>Email:</strong> support@landmark.com</p>
+    <p><strong>Hours:</strong> 9 AM - 6 PM (Mon-Sat)</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>About Us | Locations | Support | Contact</p>
+  <p>Disclaimer | Terms of Use | Privacy Policy | &copy; 2025 Landmark</p>
+  <p>Social Media: <a href="#">Facebook</a> | <a href="#">Instagram</a> | <a href="#">Twitter</a></p>
+</footer>
+
+<script>
+// NAMESPACE TO AVOID COLLISIONS
+(function() {
+  'use strict';
+ 
+  // CONFIGURATION
+  const SITE_NAME = 'LandMark';
+  const SLIDESHOW_INTERVAL = 5000; // 5 seconds
+  const RESULTS_PER_PAGE = 20;
+ 
+  // Google Custom Search API Configuration (unused, kept for reference)
+  const GOOGLE_API_KEY = '';
+  const GOOGLE_CSE_ID = '';
+ 
+  // IMAGE SOURCES
+  const PEXELS_HOUSE_IMAGES = [
+    'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1&fit=crop',
+    'https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/186077/pexels-photo-186077.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/106399/house-luxury-villa-swimming-pool-106399.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/2635038/pexels-photo-2635038.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/259624/pexels-photo-259624.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/280222/pexels-photo-280222.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/259580/pexels-photo-259580.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/262405/pexels-photo-262405.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/276724/pexels-photo-276724.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/259803/pexels-photo-259803.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/259587/pexels-photo-259587.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/1396132/pexels-photo-1396132.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/259602/pexels-photo-259602.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1&crop=entropy',
+    'https://images.pexels.com/photos/534151/pexels-photo-534151.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1',
+    'https://images.pexels.com/photos/32870/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=400&h=300&dpr=1'
+  ];
+
+  const VECTEEZY_LAND_IMAGES = [
+    'https://static.vecteezy.com/system/resources/previews/025/292/975/large_2x/aerial-view-land-plot-with-pins-3d-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/018/868/772/large_2x/illustration-of-green-landscape-with-plot-lines-free-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/022/078/934/large_2x/land-plot-with-location-pin-3d-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/025/293/004/large_2x/land-plot-with-pin-3d-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/021/061/094/large_2x/land-plot-with-pin-3d-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/027/268/058/large_2x/land-plot-with-pin-3d-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/021/492/053/large_2x/green-field-or-land-plot-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/025/292/987/large_2x/land-plot-with-pin-3d-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/025/292/993/large_2x/land-plot-with-pin-3d-illustration-vector.jpg',
+    'https://static.vecteezy.com/system/resources/previews/025/292/980/large_2x/land-plot-with-pin-3d-illustration-vector.jpg'
+  ];
+
+  // STATE
+  let historyStack = [];
+  let sellerData = {};
+  let propertyList = [];
+  let currentPage = 1;
+  let totalResults = 0;
+  let currentSlideIndex = 0;
+  let slideshowTimer = null;
+  let selectedBhk = null;
+  let lastSearchedType = null;
+  let lastSearchedLocation = null;
+  let userAds = JSON.parse(localStorage.getItem('landmarkUserAds') || '[]');
+  let cartItems = JSON.parse(localStorage.getItem('landmarkCart') || '[]');
+
+  // INITIALIZATION
+  window.onload = function() {
+    initializeSiteName();
+    loadProfileData();
+    showScreen('frontPage');
+    // Sync splash background to logo dominant color
+    trySyncSplashColorToLogo();
+    setTimeout(() => {
+      document.getElementById('frontPage').style.display = 'none';
+      document.getElementById('mainHeader').style.display = 'flex';
+      showScreen('home');
+      startSlideshow();
+    }, 3000);
+  };
+
+  // Detect dominant color of logo and set splash background
+  function trySyncSplashColorToLogo() {
+    const img = document.getElementById('splashLogo');
+    if (!img) return;
+    if (img.complete) compute(); else img.onload = compute;
+    function compute() {
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = Math.max(1, Math.min(100, img.naturalWidth));
+        const h = canvas.height = Math.max(1, Math.min(100, img.naturalHeight));
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const alpha = data[i+3];
+          if (alpha < 200) continue;
+          r += data[i]; g += data[i+1]; b += data[i+2]; count++;
+        }
+        if (count > 0) {
+          r = Math.round(r / count); g = Math.round(g / count); b = Math.round(b / count);
+          const bg = `rgb(${r}, ${g}, ${b})`;
+          document.getElementById('frontPage').style.background = bg;
+        }
+      } catch (e) { /* fall back color remains */ }
+    }
+  }
+
+  // Set site name consistently
+  function initializeSiteName() {
+    document.getElementById('homepageTitle').textContent = SITE_NAME;
+    document.querySelector('.app-title').textContent = SITE_NAME;
+  }
+
+  // SLIDESHOW FUNCTIONALITY - single persistent 5s interval, no boundary gap
+  function startSlideshow() {
+    const slides = document.querySelectorAll('#homepage-slideshow .slide');
+    if (slides.length === 0) return;
+    if (slideshowTimer) return; // prevent multiple intervals
+    slideshowTimer = setInterval(() => {
+      slides[currentSlideIndex].classList.remove('active');
+      currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+      slides[currentSlideIndex].classList.add('active');
+    }, SLIDESHOW_INTERVAL);
+  }
+
+  function stopSlideshow() {
+    if (slideshowTimer) { clearInterval(slideshowTimer); slideshowTimer = null; }
+  }
+
+  // SCREEN NAVIGATION
+  window.showScreen = function(id) {
+    let current = document.querySelector('.screen[style*="block"]');
+    if (current && current.id !== 'frontPage') { historyStack.push(current.id); }
+    document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+    const tgt = document.getElementById(id);
+    if (tgt) tgt.style.display = 'block';
+    if (id === 'myAds') renderMyAds();
+    if (id === 'myCart') renderMyCart();
+  };
+
+  window.goBack = function() {
+    if (historyStack.length > 0) {
+      let prev = historyStack.pop();
+      document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+      document.getElementById(prev).style.display = 'block';
+    } else {
+      showScreen('home');
+    }
+  };
+
+  // HAMBURGER MENU
+  window.toggleMenu = function() {
+    const overlay = document.getElementById('menuOverlay');
+    const hamburger = document.querySelector('.hamburger');
+    overlay.classList.toggle('active');
+    hamburger.classList.toggle('active');
+  };
+
+  window.closeMenuAndShow = function(screenId) {
+    const overlay = document.getElementById('menuOverlay');
+    const hamburger = document.querySelector('.hamburger');
+    overlay.classList.remove('active');
+    hamburger.classList.remove('active');
+    showScreen(screenId);
+  };
+
+  // Close menu when clicking outside
+  document.getElementById('menuOverlay').addEventListener('click', function(e) {
+    if (e.target === this) { toggleMenu(); }
+  });
+
+  // LANGUAGE DROPDOWN
+  const langBtn = document.getElementById('langBtn');
+  const langMenu = document.getElementById('langMenu');
+  langBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    langMenu.classList.toggle('active');
+    langBtn.setAttribute('aria-expanded', langMenu.classList.contains('active'));
+  });
+  langMenu.querySelectorAll('button').forEach(btn => btn.addEventListener('click', function(){
+    langMenu.classList.remove('active');
+  }));
+  document.addEventListener('click', function(){ langMenu.classList.remove('active'); });
+
+  // PROFILE POPUP
+  const profileOverlay = document.getElementById('profileOverlay');
+  document.getElementById('profileAvatar').addEventListener('click', openProfilePopup);
+  function openProfilePopup() {
+    renderProfileDetailsBox();
+    profileOverlay.classList.add('active');
+  }
+  window.closeProfilePopup = function() { profileOverlay.classList.remove('active'); };
+  profileOverlay.addEventListener('click', function(e){ if (e.target === profileOverlay) closeProfilePopup(); });
+
+  function renderProfileDetailsBox() {
+    const savedData = JSON.parse(localStorage.getItem('landmarkProfileData') || '{}');
+    const box = document.getElementById('profileDetailsBox');
+    const lines = [
+      ['Name', savedData.name || '-'],
+      ['Email', savedData.email || '-'],
+      ['DOB', savedData.dob || '-'],
+      ['Phone', savedData.phone || '-'],
+      ['Gender', savedData.gender || '-'],
+      ['Address', savedData.address || '-'],
+      ['Pincode', savedData.pincode || '-'],
+      ['Landmark', savedData.landmark || '-']
+    ];
+    box.innerHTML = lines.map(([k,v]) => `<p><strong>${k}:</strong> ${v}</p>`).join('');
+  }
+
+  // PROFILE AUTO-SAVE FUNCTIONALITY
+  window.autoSaveProfile = function() {
+    const profileData = {
+      name: document.getElementById('profileName')?.value || '',
+      email: document.getElementById('profileEmail')?.value || '',
+      dob: document.getElementById('profileDOB')?.value || '',
+      phone: document.getElementById('profilePhone')?.value || '',
+      gender: document.getElementById('profileGender')?.value || '',
+      address: document.getElementById('address')?.value || '',
+      pincode: document.getElementById('pincode')?.value || '',
+      landmark: document.getElementById('landmark')?.value || ''
+    };
+    localStorage.setItem('landmarkProfileData', JSON.stringify(profileData));
+  };
+
+  function loadProfileData() {
+    const savedData = localStorage.getItem('landmarkProfileData');
+    if (savedData) {
+      try {
+        const profileData = JSON.parse(savedData);
+        setTimeout(() => {
+          if (document.getElementById('profileName')) document.getElementById('profileName').value = profileData.name || '';
+          if (document.getElementById('profileEmail')) document.getElementById('profileEmail').value = profileData.email || '';
+          if (document.getElementById('profileDOB')) document.getElementById('profileDOB').value = profileData.dob || '';
+          if (document.getElementById('profilePhone')) document.getElementById('profilePhone').value = profileData.phone || '';
+          if (document.getElementById('profileGender')) document.getElementById('profileGender').value = profileData.gender || '';
+          if (document.getElementById('address')) document.getElementById('address').value = profileData.address || '';
+          if (document.getElementById('pincode')) document.getElementById('pincode').value = profileData.pincode || '';
+          if (document.getElementById('landmark')) document.getElementById('landmark').value = profileData.landmark || '';
+        }, 300);
+      } catch (e) { console.error('Error loading profile data:', e); }
+    }
+  }
+
+  window.saveProfileA = function() {
+    autoSaveProfile();
+    alert("Profile details saved successfully!");
+    document.getElementById('profileStepA').style.display = 'none';
+    document.getElementById('profileStepB').style.display = 'block';
+  };
+
+  window.saveAddress = function() {
+    autoSaveProfile();
+    alert("Address saved automatically!");
+    showScreen('home');
+  };
+
+  // SELLER FUNCTIONALITY
+  window.showReview = function() {
+    sellerData.name = document.getElementById('sellerName').value;
+    sellerData.email = document.getElementById('sellerEmail').value;
+    sellerData.phone = document.getElementById('sellerPhone').value;
+    sellerData.type = document.getElementById('propertyTypeSell').value;
+    sellerData.location = document.getElementById('propertyLocation').value;
+    sellerData.price = document.getElementById('propertyPrice').value;
+    sellerData.desc = document.getElementById('propertyDesc').value;
+    sellerData.docs = document.getElementById('propertyDocs').value;
+
+    const files = document.getElementById('propertyImages').files;
+    sellerData.images = [];
+    for (let i = 0; i < files.length; i++) {
+      sellerData.images.push(URL.createObjectURL(files[i]));
+    }
+
+    let reviewDiv = document.getElementById('reviewDetails');
+    reviewDiv.innerHTML = `
+      <div style="background: var(--light-green); padding: 20px; border-radius: 10px; text-align: left; max-width: 600px; margin: 0 auto;">
+        <h3>Property Details</h3>
+        <p><strong>Name:</strong> ${sellerData.name}</p>
+        <p><strong>Email:</strong> ${sellerData.email}</p>
+        <p><strong>Phone:</strong> ${sellerData.phone}</p>
+        <p><strong>Type:</strong> ${sellerData.type}</p>
+        <p><strong>Location:</strong> ${sellerData.location}</p>
+        <p><strong>Price:</strong> ${sellerData.price}</p>
+        <p><strong>Description:</strong> ${sellerData.desc}</p>
+        <p><strong>Documentation:</strong> ${sellerData.docs}</p>
+        ${sellerData.images.length > 0 ? `
+          <div style="margin-top: 15px;">
+            <strong>Images:</strong><br>
+            ${sellerData.images.map(img => `<img src="${img}" style="width:100px;height:80px;object-fit:cover;margin:5px;border-radius:5px;">`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+    showScreen('sellReview');
+  };
+
+  window.finishSelling = function() {
+    const item = { ...sellerData, id: Date.now(), thumbnail: sellerData.images?.[0] || getImageUrlForProperty(sellerData.type || 'property', Math.floor(Math.random()*1000)) };
+    userAds.push(item);
+    localStorage.setItem('landmarkUserAds', JSON.stringify(userAds));
+    alert("Property successfully added!");
+    document.getElementById('sellerForm').reset();
+    showScreen('home');
+  };
+
+  function renderMyAds() {
+    const grid = document.getElementById('myAdsGrid');
+    grid.innerHTML = '';
+    if (userAds.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1;">No ads posted yet.</p>';
+      return;
+    }
+    userAds.forEach((p, idx) => {
+      grid.innerHTML += `
+        <div class="property-card">
+          <img src="${p.thumbnail}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x180?text=${encodeURIComponent(p.type||'Ad')}'">
+          <div class="info">
+            <h3>${p.name || (p.type||'Property') + ' Ad'}</h3>
+            <p><strong>Price:</strong> ${p.price || '-'}</p>
+            <p><strong>Location:</strong> ${p.location || '-'}</p>
+            <p>${p.desc || ''}</p>
+          </div>
+        </div>`;
+    });
+  }
+
+  function renderMyCart() {
+    const grid = document.getElementById('myCartGrid');
+    grid.innerHTML = '';
+    if (cartItems.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1;">Your cart is empty.</p>';
+      return;
+    }
+    cartItems.forEach((p) => {
+      grid.innerHTML += `
+        <div class="property-card">
+          ${p.soldOut ? '<div class="sold-out">Sold Out</div>' : ''}
+          <img src="${p.thumbnail}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x180?text=${encodeURIComponent(p.type||'Item')}'">
+          <div class="info">
+            <h3>${p.name}</h3>
+            <p><strong>Price:</strong> ${p.price}</p>
+            <p><strong>Location:</strong> ${p.location}</p>
+          </div>
+          <div class="actions">
+            <button onclick="openEnquiryById(${p._idx ?? 0})">Enquire Now</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  // SEARCH FUNCTIONALITY
+  window.showResults = function() {
+    const type = document.getElementById('propertySearchType')?.value;
+    const location = document.getElementById('searchLocation')?.value;
+    if (!type || !location) { alert('Please select property type and enter location'); return; }
+
+    lastSearchedType = type;
+    lastSearchedLocation = location;
+
+    // If house, ask for BHK selection first
+    if (type === 'house' && !selectedBhk) {
+      document.getElementById('bhkModal').classList.add('active');
+      return;
+    }
+
+    currentPage = 1;
+    searchProperties(type, location);
+  };
+
+  window.confirmBhkSelection = function() {
+    const checked = document.querySelector('input[name="bhk"]:checked');
+    selectedBhk = checked ? checked.value : 'Any';
+    document.getElementById('bhkModal').classList.remove('active');
+    if (lastSearchedType === 'house') searchProperties(lastSearchedType, lastSearchedLocation);
+  };
+  window.cancelBhkSelection = function() {
+    selectedBhk = null;
+    document.getElementById('bhkModal').classList.remove('active');
+  };
+
+  function searchProperties(type, location) {
+    let resultsList = document.getElementById('resultsList');
+    let resultsTitle = document.getElementById('resultsTitle');
+    let loadingIndicator = document.getElementById('loadingIndicator');
+   
+    const typeTitle = type.charAt(0).toUpperCase() + type.slice(1);
+    resultsTitle.textContent = `Available ${typeTitle}${type==='house' && selectedBhk && selectedBhk!=='Any' ? ' - ' + selectedBhk : ''} in ${location}`;
+    resultsList.innerHTML = '';
+    loadingIndicator.style.display = 'block';
+   
+    showScreen('results');
+   
+    setTimeout(() => {
+      generateSampleProperties(type, location);
+      displayResults(currentPage);
+      loadingIndicator.style.display = 'none';
+    }, 600);
+  }
+
+  function generateSampleProperties(type, location) {
+    propertyList = [];
+    const landmarksPool = [
+      `Near ${location} Bus Stand`,
+      `Close to ${location} Railway Station`,
+      `Adjacent to ${location} Park`,
+      `Near ${location} Mall`,
+      `Opposite ${location} School`,
+      `Near ${location} Hospital`,
+      `Close to ${location} Temple`,
+      `Near ${location} IT Park`
+    ];
+
+    for (let i = 1; i <= 120; i++) {
+      const baseName = `${type.charAt(0).toUpperCase() + type.slice(1)} ${i}`;
+      const age = type === 'land' ? 'N/A' : `${Math.floor(Math.random() * 30) + 1} years`;
+      const landmark = landmarksPool[i % landmarksPool.length];
+      const size = type === 'house' ? `${selectedBhk && selectedBhk!=='Any' ? selectedBhk : `${Math.floor(Math.random()*4)+1}BHK`} | ${Math.floor(Math.random() * 3000 + 500)} sqft` : `${Math.floor(Math.random() * 3000 + 500)} sqft`;
+      propertyList.push({
+        id: i,
+        type,
+        name: `${baseName}`,
+        location,
+        price: `₹${Math.floor(Math.random() * 80 + 20)} Lakhs`,
+        size,
+        age,
+        landmarks: landmark,
+        desc: `Beautiful ${type} in prime location with modern amenities.`,
+        thumbnail: getImageUrlForProperty(type, i)
+      });
+    }
+    totalResults = propertyList.length;
+  }
+
+  function getImageUrlForProperty(type, index) {
+    if (type === 'house') {
+      const url = PEXELS_HOUSE_IMAGES[index % PEXELS_HOUSE_IMAGES.length];
+      return url;
+    }
+    if (type === 'land') {
+      const url = VECTEEZY_LAND_IMAGES[index % VECTEEZY_LAND_IMAGES.length];
+      return url;
+    }
+    return `https://source.unsplash.com/400x300/?${type},property,${index}`;
+  }
+
+  function displayResults(page) {
+    const startIndex = (page - 1) * RESULTS_PER_PAGE;
+    const endIndex = Math.min(startIndex + RESULTS_PER_PAGE, propertyList.length);
+    const resultsList = document.getElementById('resultsList');
+   
+    resultsList.innerHTML = '';
+   
+    if (propertyList.length === 0) {
+      resultsList.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; font-size: 1.2em;">No properties found matching your criteria.</p>';
+      return;
+    }
+   
+    for (let i = startIndex; i < endIndex; i++) {
+      const p = propertyList[i];
+      const idx = i; // stable index for actions
+      const soldOut = Math.random() < 0.1; // 10% sold out indicator for demo
+      resultsList.innerHTML += `
+        <div class="property-card">
+          ${soldOut ? '<div class="sold-out">Sold Out</div>' : ''}
+          <img src="${p.thumbnail}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x180?text=${encodeURIComponent(p.type+' '+(idx+1))}'">
+          <div class="info">
+            <h3>${p.name}</h3>
+            <p>${p.size || ''}</p>
+            <p><strong>Price:</strong> ${p.price}</p>
+            <p><strong>Location:</strong> ${p.location}</p>
+            <p><strong>Age:</strong> ${p.age || ''}</p>
+            <p><strong>Landmarks:</strong> ${p.landmarks || ''}</p>
+            <p>${p.desc || ''}</p>
+          </div>
+          <div class="actions">
+            <button onclick="openEnquiry(${idx})">Enquire Now</button>
+            <button onclick="alert('Viewing details for ${p.name}')">View Details</button>
+            <button onclick="addToCart(${idx})">Add to Cart</button>
+          </div>
+        </div>
+      `;
+    }
+   
+    renderPagination();
+  }
+
+  function renderPagination() {
+    const pagination = document.getElementById('pagination');
+    const totalPages = Math.ceil(propertyList.length / RESULTS_PER_PAGE);
+   
+    pagination.innerHTML = '';
+   
+    if (totalPages <= 1) return;
+   
+    if (currentPage > 1) { pagination.innerHTML += `<button onclick="changePage(${currentPage - 1})">← Previous</button>`; }
+   
+    const maxButtons = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+    let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+    if (endPage - startPage < maxButtons - 1) { startPage = Math.max(1, endPage - maxButtons + 1); }
+    for (let i = startPage; i <= endPage; i++) {
+      const activeClass = i === currentPage ? 'style="background: var(--dark-green);"' : '';
+      pagination.innerHTML += `<button ${activeClass} onclick="changePage(${i})">${i}</button>`;
+    }
+   
+    if (currentPage < totalPages) { pagination.innerHTML += `<button onclick="changePage(${currentPage + 1})">Next →</button>`; }
+   
+    pagination.innerHTML += `<p style="width:100%; text-align:center; margin-top:15px;">Showing ${((currentPage-1)*RESULTS_PER_PAGE)+1}-${Math.min(currentPage*RESULTS_PER_PAGE, totalResults)} of ${totalResults} results</p>`;
+  }
+
+  window.changePage = function(page) {
+    currentPage = page;
+    displayResults(page);
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Enquiry page
+  window.openEnquiry = function(idx) {
+    const p = propertyList[idx];
+    if (!p) return;
+    const distanceKm = (Math.random() * 20 + 1).toFixed(1);
+    const nearestPlaces = ['Supermarket', 'School', 'Hospital', 'Temple', 'Park', 'Bus Stop', 'Mall'];
+    const nearby = nearestPlaces.sort(() => 0.5 - Math.random()).slice(0,3);
+    const box = document.getElementById('enquiryContainer');
+    box.innerHTML = `
+      <img src="${p.thumbnail}" alt="${p.name}" style="width:100%; height:260px; object-fit:cover; border-radius:10px; margin-bottom:12px;" onerror="this.src='https://via.placeholder.com/800x260?text=${encodeURIComponent(p.type)}'">
+      <p><strong>Name:</strong> ${p.name}</p>
+      <p><strong>Type:</strong> ${p.type}</p>
+      <p><strong>Location:</strong> ${p.location}</p>
+      <p><strong>Price:</strong> ${p.price}</p>
+      <p><strong>Size:</strong> ${p.size || '-'}</p>
+      <p><strong>Age:</strong> ${p.age || '-'}</p>
+      <p><strong>Landmarks:</strong> ${p.landmarks || '-'}</p>
+      <hr style="margin:12px 0;">
+      <p><strong>Landmark distance from town:</strong> ${distanceKm} km</p>
+      <p><strong>Nearest places:</strong> ${nearby.join(', ')}</p>
+    `;
+    showScreen('enquiry');
+  };
+  window.openEnquiryById = function(idx) { openEnquiry(idx); };
+
+  window.addToCart = function(idx) {
+    const p = propertyList[idx];
+    if (!p) return;
+    const item = { ...p, _idx: idx, soldOut: Math.random() < 0.2 };
+    cartItems.push(item);
+    localStorage.setItem('landmarkCart', JSON.stringify(cartItems));
+    alert('Added to cart');
+  };
+
+  // RIPPLE EFFECT
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.classList.add('ripple');
+        this.appendChild(ripple);
+        setTimeout(() => { ripple.remove(); }, 600);
+      });
+    });
+  });
+
+  // Cleanup on page unload
+  window.addEventListener('beforeunload', function() { stopSlideshow(); });
+
+})();
+</script>
+
+<!-- Additional Script for Google Custom Search Setup Instructions -->
+<script>
+/*
+===========================================
+GOOGLE CUSTOM SEARCH API SETUP INSTRUCTIONS
+===========================================
+
+To enable real Google Image Search with 100+ results:
+
+1. GET GOOGLE API KEY:
+   - Go to: https://console.cloud.google.com/
+   - Create a new project or select existing
+   - Enable "Custom Search API"
+   - Go to Credentials → Create Credentials → API Key
+   - Copy your API key
+
+2. CREATE CUSTOM SEARCH ENGINE:
+   - Go to: https://programmablesearchengine.google.com/
+   - Click "Add" to create new search engine
+   - In "Sites to search": enter "www.google.com" or leave blank for entire web
+   - Name your search engine
+   - Click "Create"
+   - Get your Search Engine ID (cx parameter)
+
+3. CONFIGURE IN CODE:
+   - Find these lines near the top of the script:
+     const GOOGLE_API_KEY = ''; // Add your API key here
+     const GOOGLE_CSE_ID = '';   // Add your CSE ID here
+   - Paste your credentials
+
+4. API LIMITS:
+   - Free tier: 100 queries per day
+   - Paid tier: Up to 10,000 queries per day
+   - Each query returns up to 10 results
+   - Use pagination to fetch more results
+
+5. ALTERNATIVE (if no API key):
+   - The code automatically falls back to Unsplash images
+   - Works without configuration
+   - Provides variety of property images
+
+===========================================
+*/
+</script>
+
+</body>
+</html>
