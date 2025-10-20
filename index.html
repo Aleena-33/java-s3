@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landmark App</title>
+<style>
+:root {
+  --dark-green: #154d1e;
+  --darker-green: #0f3a18;
+  --medium-green: #407d3d;
+  --light-green: #cce8bb;
+  --white: #ffffff;
+  --soft-white: #f8f8f8;
+}
+* { box-sizing: border-box; }
+body { background: var(--soft-white); color: var(--dark-green); margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+/* Front/Splash Page */
+#frontPage {
+  position: fixed; inset: 0; width:100vw; height:100vh;
+  background: #154d1e; /* match logo dominant color */
+  display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+}
+#frontPage .logo-wrap { display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
+#frontPage img { max-width: 48vw; max-height: 48vh; object-fit: contain; display:block; }
+#frontPage .app-name { color: #fff; font-size: 2.2em; font-weight: 800; margin-top: 16px; letter-spacing: 0.5px;}
+
+/* Header */
+header {
+  background: var(--dark-green); color: #fff;
+  display: none; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 12px;
+  position: sticky; top: 0; z-index: 10;
+}
+.app-title { font-weight: 800; font-size: 1.6em; letter-spacing: 0.3px; }
+.header-left, .header-right { display:flex; align-items:center; gap:12px; }
+.hamburger { cursor: pointer; padding: 6px; border-radius: 8px; transition: background 0.2s; }
+.hamburger:hover { background: rgba(255,255,255,0.1); }
+.hamburger span { display: block; width: 26px; height: 3px; background: #fff; margin: 5px 0; border-radius: 2px;}
+
+/* Menu Overlay */
+.menu-overlay { display: none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index: 999; align-items: center; justify-content: center; }
+.menu-overlay.active { display: flex;}
+.menu-content { background: #fff; padding:28px 22px; border-radius: 12px; text-align: center; min-width: 240px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);}
+.menu-content a { display: block; color: var(--dark-green); text-decoration: none; font-size: 1.1em; padding: 12px 0; border-radius: 8px;}
+.menu-content a:hover { color: var(--medium-green); background: #f4f7f3;}
+
+/* Screens */
+.screen { display: none; width: 100%; padding: 18px 16px; }
+
+/* Home */
+#home { min-height: calc(100vh - 64px); display: block; position:relative; }
+#homepage-slideshow { position: absolute; top: 0; left: 0; width: 100%; height:100%; z-index:0; }
+#homepage-slideshow .slide { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; background-size:cover; background-position:center; transition:opacity 0.6s ease;}
+#homepage-slideshow .slide.active { opacity:1; }
+#home .content { position:relative; z-index:2; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height: 80vh; padding-top: 8vh; }
+#home h2 { font-size: 3em; text-shadow: 0 2px 10px rgba(0,0,0,0.35); margin: 0 0 16px 0; }
+.home-buttons { display: flex; gap:24px; justify-content:center; align-items:stretch; margin: 32px 0 24px 0; flex-wrap: wrap;}
+.cta-col { flex: 1 1 260px; max-width: 320px; display:flex; }
+.cta-col button { width: 100%; min-height: 190px; font-size: 1.8em; text-align:center; border-radius:16px; box-shadow: 0 10px 24px rgba(0,0,0,0.25); }
+
+/* Scrollable About */
+.scroll-section { position: relative; z-index: 2; display:flex; justify-content:center; }
+.about-us-box { background: #154d1e; color: #fff; border-radius: 12px; padding:18px; margin: 36px auto; width: min(720px, 92vw); box-shadow: 0 12px 28px rgba(0,0,0,0.25); }
+.about-us-box h4 { margin: 0 0 8px 0; font-size: 1.25em; }
+
+/* Common Cards */
+.property-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; margin-top: 20px;}
+.property-card { background: #cce8bb; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 14px rgba(0,0,0,0.15); }
+.property-card img { width:100%; height:170px; object-fit:cover; }
+.property-card .info { padding:14px;}
+.property-card .actions { display:flex; justify-content:space-around; gap:8px; margin:12px 0 14px 0; padding: 0 12px;}
+
+button { background:var(--medium-green); color:#fff; border:none; padding:14px 16px; border-radius:10px; font-size:1.05em; cursor:pointer; transition: transform 0.03s ease, background 0.2s ease; }
+button:active { transform: translateY(1px); }
+button:hover { background:var(--darker-green);} 
+
+.input, select { padding: 10px 12px; border: 1px solid #cfe1c9; border-radius:10px; outline:none; font-size: 1em; }
+.label { font-weight: 600; margin-bottom:6px; display:block; }
+.form-row { display:flex; flex-wrap:wrap; gap:12px; margin-bottom: 12px; }
+.form-row > * { flex: 1 1 220px; }
+
+/* Details Page */
+.details-box { background: #fff; border-radius: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.15); padding: 16px; }
+.details-hero { width:100%; height: 260px; border-radius: 10px; object-fit: cover; }
+.details-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 14px; margin-top: 12px; }
+
+/* Profile popup */
+.profile-popup { position: fixed; right: 16px; top: 64px; background: #fff; color:#222; border-radius: 12px; padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.25); width: min(92vw, 360px); display:none; z-index: 1001; }
+.profile-popup.active { display:block; }
+.profile-popup .address-card { background:#f7faf5; border: 1px solid #e5f0df; border-radius: 10px; padding: 12px; }
+.profile-popup .address-card h4 { margin: 0 0 8px 0; }
+.profile-popup .footer { display:flex; justify-content:flex-end; margin-top: 12px; }
+
+/* Utility */
+.hidden { display:none !important; }
+.center { text-align:center; }
+
+@media(max-width:600px){
+  #home h2{font-size:2em;}
+  .cta-col button { min-height: 170px; font-size: 1.6em; }
+}
+</style>
+</head>
+<body>
+  <!-- Splash -->
+  <div class="screen" id="frontPage">
+    <div class="logo-wrap">
+      <img src="landmark_logo.png" alt="Landmark Logo">
+    </div>
+    <div class="app-name">LandMark</div>
+  </div>
+
+  <!-- Header -->
+  <header id="mainHeader">
+    <div class="header-left">
+      <img src="logo.png" alt="Logo" style="height:36px;">
+      <div class="app-title">LandMark</div>
+    </div>
+    <div class="header-right">
+      <img src="language.png" id="languageIcon" title="Select Language" style="height:26px;cursor:pointer;">
+      <img src="profile.png" id="profileButton" style="height:34px;border-radius:50%;cursor:pointer;" title="Profile">
+      <div class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu -->
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-content">
+      <a href="#" data-target="home">Home</a>
+      <a href="#" data-target="about">About</a>
+      <a href="#" data-target="buyer">Buy</a>
+      <a href="#" data-target="seller">Sell</a>
+      <a href="#" data-target="myAds">My ADS</a>
+      <a href="#" data-target="myCart">My Cart</a>
+      <a href="#" data-target="address">Address</a>
+      <a href="#" data-target="profile">Profile</a>
+    </div>
+  </div>
+
+  <!-- Profile Popup -->
+  <div class="profile-popup" id="profilePopup">
+    <div class="address-card" id="profileAddressCard">
+      <h4>Your Saved Address</h4>
+      <div id="profileAddressContent">No address saved yet.</div>
+    </div>
+    <div class="footer">
+      <button id="editAddressBtn">Edit</button>
+    </div>
+  </div>
+
+  <!-- Home -->
+  <div class="screen" id="home" style="position:relative;">
+    <div id="homepage-slideshow" aria-hidden="true">
+      <div class="slide active" style="background-image:url('https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/261101/pexels-photo-261101.jpeg');"></div>
+      <div class="slide" style="background-image:url('https://images.pexels.com/photos/323775/pexels-photo-323775.jpeg');"></div>
+    </div>
+    <div class="content center">
+      <h2>LandMark</h2>
+      <div class="home-buttons">
+        <div class="cta-col"><button id="purchaseBtn">I want to Purchase</button></div>
+        <div class="cta-col"><button id="sellBtn">I want to Sell</button></div>
+      </div>
+    </div>
+    <div class="scroll-section">
+      <div class="about-us-box" id="aboutUsBox">
+        <h4>About Us</h4>
+        <p>We help people buy and sell properties across Kerala. Trusted, transparent, and simple real estate solutions.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div class="screen" id="about">
+    <button onclick="goBack()" class="back-btn">← Back</button>
+    <h2>About Us</h2>
+    <p>We are the LandMark team. We help people buy or sell properties.</p>
+  </div>
+
+  <!-- Buyer flow: choose type + BHK -->
+  <div class="screen" id="buyer">
+    <button onclick="goBack()" class="back-btn">← Back</button>
+    <h2>Search Properties</h2>
+    <div class="form-row">
+      <label class="label" for="searchType">What are you looking for?</label>
+      <select id="searchType" class="input">
+        <option value="house">House</option>
+        <option value="land">Land</option>
+      </select>
+    </div>
+    <div class="form-row" id="bhkRow">
+      <label class="label" for="bhkSelect">BHK</label>
+      <select id="bhkSelect" class="input">
+        <option value="1">1BHK</option>
+        <option value="2" selected>2BHK</option>
+        <option value="3">3BHK</option>
+        <option value="4">4BHK</option>
+      </select>
+    </div>
+    <button id="searchBtn">Search</button>
+  </div>
+
+  <!-- Results -->
+  <div class="screen" id="results">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2 class="center">Results</h2>
+    <div class="property-grid" id="resultsList"></div>
+  </div>
+
+  <!-- Details -->
+  <div class="screen" id="details">
+    <button class="back-btn" onclick="showScreen('results')">← Back</button>
+    <div class="details-box">
+      <img id="detailsHero" class="details-hero" src="" alt="Property">
+      <h2 id="detailsTitle" style="margin: 12px 0 8px 0;"></h2>
+      <div id="detailsMeta"></div>
+      <div class="details-grid" style="margin-top:12px;" id="detailsInfo"></div>
+    </div>
+  </div>
+
+  <!-- Seller placeholder -->
+  <div class="screen" id="seller">
+    <button onclick="goBack()" class="back-btn">← Back</button>
+    <h2>Sell or Rent Your Property</h2>
+    <p>Post your ad with photos, price and details.</p>
+  </div>
+
+  <!-- My ADS -->
+  <div class="screen" id="myAds">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>My ADS</h2>
+    <div id="adsList"></div>
+  </div>
+
+  <!-- My Cart -->
+  <div class="screen" id="myCart">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>My Cart</h2>
+    <div id="cartList"></div>
+  </div>
+
+  <!-- Address -->
+  <div class="screen" id="address">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>Address</h2>
+    <div class="form-row">
+      <div>
+        <label class="label" for="addrName">Full Name</label>
+        <input id="addrName" class="input" placeholder="Your name" />
+      </div>
+      <div>
+        <label class="label" for="addrPhone">Phone</label>
+        <input id="addrPhone" class="input" placeholder="Phone number" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="label" for="addrLine1">Address Line 1</label>
+        <input id="addrLine1" class="input" placeholder="House, street" />
+      </div>
+      <div>
+        <label class="label" for="addrLine2">Address Line 2</label>
+        <input id="addrLine2" class="input" placeholder="Area, landmark" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label class="label" for="addrCity">City</label>
+        <input id="addrCity" class="input" placeholder="City" />
+      </div>
+      <div>
+        <label class="label" for="addrState">State</label>
+        <input id="addrState" class="input" placeholder="State" />
+      </div>
+      <div>
+        <label class="label" for="addrZip">ZIP</label>
+        <input id="addrZip" class="input" placeholder="PIN" />
+      </div>
+    </div>
+    <button id="saveAddressBtn">Save Address</button>
+    <div id="addressSavedMsg" class="hidden" style="margin-top:10px;color:#1b6e1f;font-weight:600;">Saved ✓</div>
+  </div>
+
+<script>
+// --- State ---
+let screens = document.querySelectorAll('.screen');
+let slideshowTimer=null, currentSlideIndex=0;
+let appState = {
+  ads: [
+    { id: 'ad1', title: '2BHK in Kochi', status: 'active' },
+    { id: 'ad2', title: '1 Acre Land in Kottayam', status: 'active' }
+  ],
+  cart: [
+    { id: 'c1', title: 'House - Kochi', soldOut: true },
+    { id: 'c2', title: 'Land - Palakkad', soldOut: false }
+  ],
+  address: null,
+  search: { type: 'house', bhk: '2' },
+  lastResults: []
+};
+
+// --- Init ---
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById('frontPage').style.display='none';
+    document.getElementById('mainHeader').style.display='flex';
+    showScreen('home');
+    startSlideshow();
+  }, 1500);
+  wireMenu();
+  wireHeader();
+  wireBuyer();
+  hydrateFromStorage();
+  renderAds();
+  renderCart();
+};
+
+function hydrateFromStorage(){
+  try{
+    const saved = localStorage.getItem('lm_address');
+    if(saved){ appState.address = JSON.parse(saved); refreshProfileAddress(); preloadAddressForm(); }
+  }catch(e){ console.warn('addr read fail', e); }
+}
+
+// --- Navigation ---
+function showScreen(id) {
+  screens.forEach(s=>s.style.display='none');
+  const el = document.getElementById(id);
+  if(el) el.style.display='block';
+}
+function goBack() { showScreen('home'); }
+
+// --- Menu ---
+function wireMenu(){
+  const overlay = document.getElementById('menuOverlay');
+  document.getElementById('hamburger').addEventListener('click', ()=> overlay.classList.add('active'));
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay){ overlay.classList.remove('active'); }});
+  overlay.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', (e)=>{
+      e.preventDefault();
+      overlay.classList.remove('active');
+      const target = a.getAttribute('data-target');
+      if(target==='myAds'){ renderAds(); }
+      if(target==='myCart'){ renderCart(); }
+      if(target==='profile'){ openProfilePopup(); return; }
+      showScreen(target);
+    });
+  });
+}
+
+// --- Header interactions ---
+function wireHeader(){
+  document.getElementById('profileButton').addEventListener('click', openProfilePopup);
+  document.getElementById('editAddressBtn').addEventListener('click', ()=>{ showScreen('address'); closeProfilePopup(); });
+}
+function openProfilePopup(){
+  refreshProfileAddress();
+  document.getElementById('profilePopup').classList.add('active');
+}
+function closeProfilePopup(){
+  document.getElementById('profilePopup').classList.remove('active');
+}
+function refreshProfileAddress(){
+  const box = document.getElementById('profileAddressContent');
+  if(appState.address){
+    const a = appState.address;
+    box.innerHTML = `
+      <div><strong>${a.name || ''}</strong></div>
+      <div>${a.line1 || ''}${a.line2 ? ', '+a.line2 : ''}</div>
+      <div>${a.city || ''}${a.state ? ', '+a.state : ''} ${a.zip || ''}</div>
+      <div>${a.phone || ''}</div>
+    `;
+  } else {
+    box.textContent = 'No address saved yet.';
+  }
+}
+
+// --- Address ---
+function preloadAddressForm(){
+  const a = appState.address || {};
+  document.getElementById('addrName').value = a.name || '';
+  document.getElementById('addrPhone').value = a.phone || '';
+  document.getElementById('addrLine1').value = a.line1 || '';
+  document.getElementById('addrLine2').value = a.line2 || '';
+  document.getElementById('addrCity').value = a.city || '';
+  document.getElementById('addrState').value = a.state || '';
+  document.getElementById('addrZip').value = a.zip || '';
+}
+function saveAddress(){
+  const address = {
+    name: document.getElementById('addrName').value.trim(),
+    phone: document.getElementById('addrPhone').value.trim(),
+    line1: document.getElementById('addrLine1').value.trim(),
+    line2: document.getElementById('addrLine2').value.trim(),
+    city: document.getElementById('addrCity').value.trim(),
+    state: document.getElementById('addrState').value.trim(),
+    zip: document.getElementById('addrZip').value.trim(),
+  };
+  appState.address = address;
+  try{ localStorage.setItem('lm_address', JSON.stringify(address)); }catch(e){ console.warn('addr save fail', e); }
+  document.getElementById('addressSavedMsg').classList.remove('hidden');
+  refreshProfileAddress();
+  setTimeout(()=> document.getElementById('addressSavedMsg').classList.add('hidden'), 1200);
+}
+
+document.getElementById('saveAddressBtn').addEventListener('click', saveAddress);
+
+// --- Buyer flow ---
+function wireBuyer(){
+  const purchaseBtn = document.getElementById('purchaseBtn');
+  purchaseBtn.addEventListener('click', ()=> showScreen('buyer'));
+  const sellBtn = document.getElementById('sellBtn');
+  sellBtn.addEventListener('click', ()=> showScreen('seller'));
+
+  const typeSel = document.getElementById('searchType');
+  const bhkRow = document.getElementById('bhkRow');
+  typeSel.addEventListener('change', ()=>{
+    const value = typeSel.value;
+    appState.search.type = value;
+    bhkRow.style.display = value === 'house' ? 'flex' : 'none';
+  });
+  document.getElementById('bhkSelect').addEventListener('change', (e)=> appState.search.bhk = e.target.value);
+  document.getElementById('searchBtn').addEventListener('click', showResults);
+}
+
+function showResults() {
+  const grid=document.getElementById('resultsList');
+  grid.innerHTML='';
+
+  const type = appState.search.type;
+  const bhk = appState.search.bhk;
+
+  const houseImages = [
+    'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg',
+    'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg',
+    'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg',
+    'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
+    'https://images.pexels.com/photos/261101/pexels-photo-261101.jpeg'
+  ];
+  const landImages = [
+    'https://static.vecteezy.com/system/resources/thumbnails/028/256/448/small/empty-land-plot-vacant-lot-ready-for-construction-developed-area-in-the-neighbourhood-photo.jpg',
+    'https://static.vecteezy.com/system/resources/thumbnails/029/609/671/small/land-for-sale-empty-residential-lot-real-estate-or-property-market-concept-photo.jpg',
+    'https://static.vecteezy.com/system/resources/thumbnails/025/168/049/small/grass-land-plot-ready-for-construction-photo.jpg',
+    'https://static.vecteezy.com/system/resources/thumbnails/026/400/061/small/green-field-land-plot-with-blue-sky-photo.jpg',
+    'https://static.vecteezy.com/system/resources/thumbnails/026/538/517/small/land-plot-ready-to-build-vacant-lot-photo.jpg'
+  ];
+
+  const items = [];
+  for(let i=0;i<6;i++){
+    const isHouse = type === 'house';
+    const img = isHouse ? houseImages[i % houseImages.length] : landImages[i % landImages.length];
+    const title = isHouse ? `${bhk}BHK House in Kochi` : `Land Plot ${i+1} in Palakkad`;
+    const sqft = isHouse ? `${1100 + i*50} sqft` : `${20 + i*5} cents`;
+    const price = isHouse ? `₹${45 + i*3} Lakhs` : `₹${15 + i*2} Lakhs`;
+    const age = isHouse ? `${2 + i} years` : `${1 + i} years`;
+    const landmark = isHouse ? ['Near Lulu Mall','Near InfoPark','Near Metro Station','Near Marine Drive','Near School'][i%5] : ['Near NH544','Near Railway Station','Near Market','Near College','Near Hospital'][i%5];
+    items.push({ id:`r${i}`, type, title, img, sqft, price, age, landmark, bhk });
+  }
+  appState.lastResults = items;
+
+  for(const item of items){
+    const card = document.createElement('div');
+    card.className = 'property-card';
+    card.innerHTML = `
+      <img src="${item.img}" alt="Property">
+      <div class="info">
+        <h3>${item.title}</h3>
+        <p>${item.sqft}</p>
+        <p><strong>Price:</strong> ${item.price}</p>
+        <p><strong>${item.type==='house' ? 'Landmark' : 'Vicinity'}:</strong> ${item.landmark}</p>
+        <p><strong>Age:</strong> ${item.age}</p>
+      </div>
+      <div class="actions">
+        <button data-id="${item.id}" class="enquire-btn">Enquire Now</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+
+  grid.querySelectorAll('.enquire-btn').forEach(btn => btn.addEventListener('click', (e)=>{
+    const id = e.target.getAttribute('data-id');
+    const selected = appState.lastResults.find(r=> r.id===id);
+    if(selected){ openDetails(selected); }
+  }));
+
+  showScreen('results');
+}
+
+function openDetails(item){
+  document.getElementById('detailsHero').src = item.img;
+  document.getElementById('detailsTitle').textContent = item.title;
+  document.getElementById('detailsMeta').innerHTML = `<div><strong>Price:</strong> ${item.price}</div>`;
+  const info = document.getElementById('detailsInfo');
+  const townDistance = [3,5,7,9,12,15][Math.floor(Math.random()*6)];
+  const nearestPlaces = item.type==='house' ? ['School','Metro','Mall','Hospital'] : ['Highway','Irrigation','Market','College'];
+  info.innerHTML = `
+    <div class="details-box">
+      <div><strong>Type:</strong> ${item.type==='house' ? `${item.bhk}BHK House` : 'Land Plot'}</div>
+      <div><strong>Size:</strong> ${item.sqft}</div>
+      <div><strong>Age:</strong> ${item.age}</div>
+      <div><strong>Landmark/Vicinity:</strong> ${item.landmark}</div>
+    </div>
+    <div class="details-box">
+      <div><strong>Distance from Town:</strong> ${townDistance} km</div>
+      <div><strong>Nearest Places:</strong> ${nearestPlaces.join(', ')}</div>
+    </div>
+  `;
+  showScreen('details');
+}
+
+// --- ADS & Cart ---
+function renderAds(){
+  const wrap = document.getElementById('adsList');
+  wrap.innerHTML = '';
+  if(!appState.ads.length){ wrap.textContent = 'No ads yet.'; return; }
+  appState.ads.forEach(a => {
+    const row = document.createElement('div');
+    row.style.padding = '10px 0';
+    row.style.borderBottom = '1px solid #e6f0e0';
+    row.textContent = `${a.title} — ${a.status}`;
+    wrap.appendChild(row);
+  });
+}
+function renderCart(){
+  const wrap = document.getElementById('cartList');
+  wrap.innerHTML = '';
+  if(!appState.cart.length){ wrap.textContent = 'Your cart is empty.'; return; }
+  appState.cart.forEach(c => {
+    const row = document.createElement('div');
+    row.style.padding = '10px 0';
+    row.style.borderBottom = '1px solid #e6f0e0';
+    row.innerHTML = `${c.title} ${c.soldOut ? '<span style="color:red;font-weight:700;">— Sold Out</span>' : ''}`;
+    wrap.appendChild(row);
+  });
+}
+
+// --- Slideshow ---
+function startSlideshow() {
+  const slides=document.querySelectorAll('#homepage-slideshow .slide');
+  if(!slides.length)return;
+  slides.forEach(s=>s.classList.remove('active'));
+  slides[0].classList.add('active');
+  if(slideshowTimer)clearInterval(slideshowTimer);
+  currentSlideIndex=0;
+  slideshowTimer=setInterval(()=>{
+    slides[currentSlideIndex].classList.remove('active');
+    currentSlideIndex=(currentSlideIndex+1)%slides.length; // ensures no extra gap between last and first
+    slides[currentSlideIndex].classList.add('active');
+  },5000); // exact 5s cadence
+}
+</script>
+</body>
+</html>
